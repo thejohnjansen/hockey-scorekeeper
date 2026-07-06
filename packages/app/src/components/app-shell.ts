@@ -82,8 +82,7 @@ export class AppShell extends FASTElement {
       this.activeRoute = route.path;
       document.title = `${route.title} — Hockey Scorekeeper`;
     });
-    // Trigger initial route
-    const hash = window.location.hash.slice(1) || '/';
-    window.location.hash = hash;
+    // Trigger initial route resolution
+    router.resolve();
   }
 }

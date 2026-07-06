@@ -32,6 +32,10 @@ class HashRouter {
     return this.currentRoute;
   }
 
+  resolve(): void {
+    this.handleHashChange();
+  }
+
   private handleHashChange(): void {
     const hash = window.location.hash.slice(1) || '/';
     const route = this.matchRoute(hash);
