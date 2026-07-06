@@ -82,7 +82,7 @@ export class AppShell extends FASTElement {
       this.activeRoute = route.path;
       document.title = `${route.title} — Hockey Scorekeeper`;
     });
-    // Trigger initial route resolution
-    router.resolve();
+    // Deferred resolve ensures template bindings are wired
+    queueMicrotask(() => router.resolve());
   }
 }

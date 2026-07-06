@@ -26,6 +26,10 @@ class HashRouter {
 
   onRouteChange(handler: RouteChangeHandler): void {
     this.listeners.push(handler);
+    // Immediately notify if a route is already resolved
+    if (this.currentRoute) {
+      handler(this.currentRoute);
+    }
   }
 
   getCurrentRoute(): Route | null {
