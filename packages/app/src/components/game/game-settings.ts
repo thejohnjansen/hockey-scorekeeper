@@ -1,4 +1,4 @@
-import { FASTElement, customElement, html, css, observable } from '@microsoft/fast-element';
+import { FASTElement, customElement, html, css, observable, repeat } from '@microsoft/fast-element';
 
 export interface GameSettings {
   periodLengthMinutes: number;
@@ -17,12 +17,12 @@ const template = html<GameSettingsPanel>`
     <div class="setting-group">
       <label class="setting-label">Period Length (minutes)</label>
       <div class="radio-group">
-        ${periodOptions.map(mins => html<GameSettingsPanel>`
+        ${repeat(() => periodOptions, html<number, GameSettingsPanel>`
           <button
-            class="radio-btn ${(x) => x.periodLength === mins ? 'active' : ''}"
-            @click="${(x) => x.setPeriodLength(mins)}"
-          >${mins}</button>
-        `.inline())}
+            class="radio-btn ${(x, c) => c.parent.periodLength === x ? 'active' : ''}"
+            @click="${(x, c) => c.parent.setPeriodLength(x)}"
+          >${(x) => x}</button>
+        `)}
         <input
           type="number"
           class="custom-input"
@@ -40,7 +40,7 @@ const template = html<GameSettingsPanel>`
       <div class="toggle-row">
         <button
           class="toggle-btn ${(x) => x.detailedGoalieTracking ? 'active' : ''}"
-          @click="${(x) => { x.detailedGoalieTracking = !x.detailedGoalieTracking; }}"
+          @click="${(x) => x.toggleGoalieTracking()}"
         >
           ${(x) => x.detailedGoalieTracking ? 'ON' : 'OFF'}
         </button>
@@ -53,11 +53,11 @@ const template = html<GameSettingsPanel>`
       <div class="radio-group">
         <button
           class="radio-btn ${(x) => x.homeStartsSide === 'left' ? 'active' : ''}"
-          @click="${(x) => { x.homeStartsSide = 'left'; }}"
+          @click="${(x) => x.setHomeSide('left')}"
         >LEFT</button>
         <button
           class="radio-btn ${(x) => x.homeStartsSide === 'right' ? 'active' : ''}"
-          @click="${(x) => { x.homeStartsSide = 'right'; }}"
+          @click="${(x) => x.setHomeSide('right')}"
         >RIGHT</button>
       </div>
     </div>
@@ -66,7 +66,7 @@ const template = html<GameSettingsPanel>`
       <label class="setting-label">Overtime</label>
       <button
         class="toggle-btn ${(x) => x.overtimeEnabled ? 'active' : ''}"
-        @click="${(x) => { x.overtimeEnabled = !x.overtimeEnabled; }}"
+        @click="${(x) => x.toggleOvertime()}"
       >
         ${(x) => x.overtimeEnabled ? 'ON' : 'OFF'}
       </button>
@@ -77,7 +77,7 @@ const template = html<GameSettingsPanel>`
         <label class="setting-label">Shootout</label>
         <button
           class="toggle-btn ${(x) => x.shootoutEnabled ? 'active' : ''}"
-          @click="${(x) => { x.shootoutEnabled = !x.shootoutEnabled; }}"
+          @click="${(x) => x.toggleShootout()}"
         >
           ${(x) => x.shootoutEnabled ? 'ON' : 'OFF'}
         </button>
@@ -211,6 +211,22 @@ export class GameSettingsPanel extends FASTElement {
     if (minutes >= 5 && minutes <= 30) {
       this.periodLength = minutes;
     }
+  }
+
+  toggleGoalieTracking(): void {
+    this.detailedGoalieTracking = !this.detailedGoalieTracking;
+  }
+
+  setHomeSide(side: 'left' | 'right'): void {
+    this.homeStartsSide = side;
+  }
+
+  toggleOvertime(): void {
+    this.overtimeEnabled = !this.overtimeEnabled;
+  }
+
+  toggleShootout(): void {
+    this.shootoutEnabled = !this.shootoutEnabled;
   }
 
   applySettings(): void {

@@ -12,7 +12,7 @@ const template = html<AppShell>`
         <a href="#/admin" class="nav-link ${(x) => x.activeRoute?.startsWith('/admin') ? 'active' : ''}">Admin</a>
       </div>
     </nav>
-    <main class="content" :innerHTML="${(x) => x.pageContent}"></main>
+    <main class="content"></main>
   </div>
 `;
 
@@ -72,17 +72,18 @@ const styles = css`
 
 @customElement({ name: 'app-shell', template, styles })
 export class AppShell extends FASTElement {
-  @observable pageContent: string = '';
   @observable activeRoute: string = '/';
 
   connectedCallback(): void {
     super.connectedCallback();
     router.onRouteChange((route: Route) => {
-      this.pageContent = route.render();
       this.activeRoute = route.path;
       document.title = `${route.title} — Hockey Scorekeeper`;
+      const content = this.shadowRoot?.querySelector('.content');
+      if (content) {
+        content.innerHTML = route.render();
+      }
     });
-    // Deferred resolve ensures template bindings are wired
     queueMicrotask(() => router.resolve());
   }
 }
